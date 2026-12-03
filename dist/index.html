@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="description" content="SignalMint turns live Solana market data into explainable token risk briefs." />
+    <title>SignalMint — Solana signal, without the noise</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="./style.css" />
+  </head>
+  <body>
+    <div class="noise"></div>
+    <header class="topbar">
+      <a class="brand" href="#" aria-label="SignalMint home">
+        <span class="brand-mark">S</span><span>SignalMint</span>
+      </a>
+      <div class="top-actions">
+        <span class="network"><i></i> Solana mainnet</span>
+        <button class="wallet-btn" id="walletButton">Connect wallet</button>
+      </div>
+    </header>
+
+    <main>
+      <section class="hero">
+        <p class="eyebrow">DUE DILIGENCE FOR SOLANA'S LONG TAIL</p>
+        <h1>Know the signal.<br /><span>Skip the shill.</span></h1>
+        <p class="hero-copy">An evidence-first copilot that turns live market data into an explainable risk brief—before you add a token to your watchlist.</p>
+        <div class="search-shell">
+          <label for="tokenSearch">TOKEN OR CONTRACT ADDRESS</label>
+          <div class="search-row">
+            <input id="tokenSearch" autocomplete="off" value="Jupiter" placeholder="Search SOL, JUP, BONK…" />
+            <button id="analyzeButton">Analyze token</button>
+          </div>
+          <div class="quick-picks" id="quickPicks" aria-label="Quick token picks"></div>
+        </div>
+      </section>
+
+      <section class="market-strip" aria-label="Solana market overview">
+        <div><span>SOLANA MARKET</span><strong id="marketCap">Loading…</strong></div>
+        <div><span>24H VOLUME</span><strong id="marketVolume">—</strong></div>
+        <div><span>MARKET TREND</span><strong id="marketTrend">—</strong></div>
+        <p id="dataStatus">Connecting to CoinGecko…</p>
+      </section>
+
+      <section class="workspace" id="workspace">
+        <div class="token-card panel">
+          <div class="token-heading">
+            <div class="token-identity">
+              <img id="tokenImage" alt="" />
+              <div><h2 id="tokenName">Jupiter</h2><p id="tokenSymbol">JUP · SOLANA</p></div>
+            </div>
+            <div class="price-block"><strong id="tokenPrice">—</strong><span id="tokenChange">—</span></div>
+          </div>
+          <div class="spark-wrap"><svg id="sparkline" viewBox="0 0 600 130" preserveAspectRatio="none" aria-label="Seven-day price trend"><defs><linearGradient id="fade" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#b6ff4a" stop-opacity=".28"/><stop offset="1" stop-color="#b6ff4a" stop-opacity="0"/></linearGradient></defs><path id="sparkArea" fill="url(#fade)"/><path id="sparkPath" fill="none" stroke="#b6ff4a" stroke-width="3" vector-effect="non-scaling-stroke"/></svg></div>
+          <div class="metrics">
+            <div><span>MARKET CAP</span><strong id="metricCap">—</strong></div>
+            <div><span>24H VOLUME</span><strong id="metricVolume">—</strong></div>
+            <div><span>LIQUIDITY SIGNAL</span><strong id="metricLiquidity">—</strong></div>
+            <div><span>CAP / VOLUME</span><strong id="metricRatio">—</strong></div>
+          </div>
+          <p class="attribution">Market data by <a href="https://www.coingecko.com/en/api" target="_blank" rel="noreferrer">CoinGecko API</a> · refreshed <span id="refreshedAt">now</span></p>
+        </div>
+
+        <aside class="brief panel">
+          <div class="brief-head"><div><p class="eyebrow">SIGNALMINT BRIEF</p><h2>Evidence, not advice.</h2></div><div class="score" id="score"><strong>—</strong><span>/100</span></div></div>
+          <div class="verdict" id="verdict"><span>Analyzing</span><p>Reading market structure and momentum…</p></div>
+          <div class="signals" id="signals"></div>
+          <div class="action-box">
+            <p id="watchCopy">Connect your Solana wallet to sign this research decision.</p>
+            <button id="watchButton">Sign &amp; add to watchlist</button>
+          </div>
+          <p class="disclaimer">Research aid only. Not financial advice. SignalMint never requests transaction approval or custody.</p>
+        </aside>
+      </section>
+
+      <section class="watchlist-section">
+        <div class="section-title"><div><p class="eyebrow">SIGNED RESEARCH LOG</p><h2>Your conviction, with receipts.</h2></div><button id="clearWatchlist" class="text-button">Clear local log</button></div>
+        <div class="watchlist" id="watchlist"><p class="empty-state">No signed decisions yet. Analyze a token, then add it to your research log.</p></div>
+      </section>
+    </main>
+
+    <footer><span>SignalMint · Built for Long Tail 2026</span><span>CoinGecko data × Solana verification</span></footer>
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
+    <script src="./app.js"></script>
+  </body>
+</html>
