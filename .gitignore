@@ -4,4 +4,6 @@
 .wrangler/
 .DS_Store
 *.tgz
+docs/signalmint-demo.aiff
+docs/signalmint-demo.mp4
 

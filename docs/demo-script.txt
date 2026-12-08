@@ -1,0 +1,11 @@
+SignalMint is an evidence-first due-diligence copilot for Solana's long tail.
+
+When a trader discovers an unfamiliar token, the usual first step means opening several tabs, comparing raw numbers, and deciding which risks deserve attention. SignalMint turns that work into a clear, explainable brief.
+
+The live application loads the Solana ecosystem from CoinGecko. Market capitalization, twenty-four-hour volume, price change, and the seven-day trend drive every result. The interface turns those inputs into separate market-depth, turnover, and momentum signals, so the user can see why a score changed. SignalMint does not make a buy or sell recommendation.
+
+For contract-address analysis, the server uses CoinGecko Analyst endpoints to retrieve token information, security context, holder coverage, and the GT score. The API key stays in a protected server-side secret and is never sent to the browser or committed to GitHub.
+
+Solana integration is meaningful and safe. A user can connect Phantom and sign a human-readable research receipt containing the token, score, and timestamp. SignalMint asks for a message signature only. It never creates a transaction, requests custody, or asks for a seed phrase. Signed research decisions remain in the user's local browser.
+
+SignalMint gives traders a fast first pass, makes the evidence visible, and helps them know what to verify before they care.
