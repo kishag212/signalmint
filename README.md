@@ -4,6 +4,18 @@ SignalMint is an evidence-first due-diligence copilot for Solana's long tail. It
 
 Built for the **AI Agents** track of the 2026 Long Tail Hackathon by CoinGecko API and Superteam.
 
+**Live app:** https://signalmint-solana.kishag212.chatgpt.site/
+
+## Screenshots
+
+![SignalMint live token risk brief](docs/screenshots/signalmint-live.jpg)
+
+![SignalMint responsive market overview](docs/screenshots/signalmint-overview.jpg)
+
+## Hackathon build period
+
+SignalMint was built from December 2–8, 2026 for the Long Tail Hackathon. During that period I created the responsive product experience, CoinGecko market and Analyst endpoint integration, server-side secret handling, explainable risk scoring, Solana wallet connection, and wallet-signed local research receipts.
+
 ## Run locally
 
 This MVP is buildless. Serve the repository root with any static server:
@@ -55,11 +67,11 @@ Most token screens expose rows of numbers. SignalMint turns those numbers into a
 - [x] Solana wallet connection and signing flow
 - [x] Data attribution in the UI
 - [x] Public repo setup instructions and `.env.example`
-- [ ] Add 2–4 final screenshots/GIFs
+- [x] Add 2–4 final screenshots/GIFs
 - [ ] Record a public demo video under 3 minutes
 - [ ] Post build-in-public update tagging `@coingecko_api` and `@superteam`
 - [ ] Submit to the AI Agents track by December 15, 2026 at 23:59 UTC
 
 ## Suggested production architecture
 
-SignalMint routes paid CoinGecko calls through a server-side Worker proxy with short-lived caching. Keep `COINGECKO_API_KEY` in hosted environment variables. Never place it in `dist/` or commit it.
+SignalMint routes paid CoinGecko calls through a server-side Worker proxy. Keep `COINGECKO_API_KEY` in hosted environment variables. Never place it in `dist/` or commit it.
