@@ -80,13 +80,8 @@ async function tokenBrief(address, env) {
 }
 
 async function cached(request, ttl, producer) {
-  const cache = caches.default;
-  const hit = await cache.match(request);
-  if (hit) return hit;
   const value = await producer();
-  const response = json(value, 200, {"cache-control":`public, max-age=${ttl}`});
-  await cache.put(request, response.clone());
-  return response;
+  return json(value, 200, {"cache-control":`public, max-age=${ttl}`});
 }
 
 export default {
