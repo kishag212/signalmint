@@ -1,4 +1,3 @@
-const API = "https://api.coingecko.com/api/v3";
 const FALLBACK = [
   {id:"solana",name:"Solana",symbol:"sol",current_price:239.42,market_cap:116500000000,total_volume:6380000000,price_change_percentage_24h:3.8,image:"https://assets.coingecko.com/coins/images/4128/large/solana.png",sparkline_in_7d:{price:[221,225,219,228,231,229,236,234,239]}},
   {id:"jupiter-exchange-solana",name:"Jupiter",symbol:"jup",current_price:1.14,market_cap:3080000000,total_volume:184000000,price_change_percentage_24h:6.4,image:"https://assets.coingecko.com/coins/images/34188/large/jup.png",sparkline_in_7d:{price:[.96,1.01,.99,1.04,1.03,1.09,1.07,1.14]}},
@@ -12,10 +11,10 @@ const compact = n => n >= 1e9 ? `${(n/1e9).toFixed(1)}B` : n >= 1e6 ? `${(n/1e6)
 
 async function loadMarket(){
   try{
-    const res = await fetch(`${API}/coins/markets?vs_currency=usd&category=solana-ecosystem&order=market_cap_desc&per_page=30&page=1&sparkline=true&price_change_percentage=24h`,{headers:{accept:"application/json"}});
+    const res = await fetch("/api/market",{headers:{accept:"application/json"}});
     if(!res.ok) throw new Error("rate limited");
     tokens = await res.json();
-    $("dataStatus").textContent = "Live CoinGecko data";
+    $("dataStatus").textContent = "Live CoinGecko data · server secured";
   }catch(e){
     tokens = FALLBACK;
     $("dataStatus").textContent = "Demo snapshot · live API unavailable";
@@ -38,14 +37,19 @@ function assess(t){
   const volumeScore = Math.min(35,ratio*150);
   const momentumScore = Math.min(20,Math.max(3,10+change/2));
   const historyScore = t.sparkline_in_7d?.price?.length ? 15 : 5;
-  const score = Math.round(Math.min(96,capScore+volumeScore+momentumScore+historyScore));
+  const baseScore = Math.min(96,capScore+volumeScore+momentumScore+historyScore);
+  const gtScore = Number(t.onchain?.gt_score);
+  const score = Math.round(Number.isFinite(gtScore) ? baseScore*.7+gtScore*.3 : baseScore);
   const label = score>=75?"STRONG STRUCTURE":score>=55?"MIXED — VERIFY": "ELEVATED RISK";
   const summary = score>=75?"Liquidity and market depth support further research.":score>=55?"Some healthy signals, but conviction needs more evidence.":"Thin activity or adverse momentum warrants caution.";
-  return {score,label,summary,ratio,signals:[
+  const signals = [
     {title:"Market depth",detail:`${money(t.market_cap)} capitalization`,value:t.market_cap>1e9?"ESTABLISHED":t.market_cap>1e8?"MID-CAP":"THIN",tone:t.market_cap>1e8?"good":"warn"},
     {title:"Turnover",detail:`${(ratio*100).toFixed(1)}% of market cap traded in 24h`,value:ratio>.08?"ACTIVE":ratio>.025?"MODERATE":"LOW",tone:ratio>.025?"good":"warn"},
     {title:"Momentum",detail:`${change>=0?"+":""}${change.toFixed(2)}% price change over 24h`,value:Math.abs(change)>18?"VOLATILE":change>=0?"POSITIVE":"COOLING",tone:Math.abs(change)>18?"bad":change>=0?"good":"warn"}
-  ]};
+  ];
+  if(Number.isFinite(gtScore)) signals.unshift({title:"GT security score",detail:"CoinGecko onchain health signal",value:`${Math.round(gtScore)}/100`,tone:gtScore>=70?"good":gtScore>=45?"warn":"bad"});
+  if(t.onchain?.holder_count) signals.push({title:"Holder coverage",detail:`${Number(t.onchain.holder_count).toLocaleString()} observed holders`,value:t.onchain.top_10!=null?`TOP 10: ${Number(t.onchain.top_10).toFixed(1)}%`:"ONCHAIN",tone:"good"});
+  return {score,label,summary,ratio,signals};
 }
 function renderToken(t){
   selected=t; const a=assess(t); const change=t.price_change_percentage_24h||0;
@@ -62,9 +66,17 @@ function drawSpark(values){
   const pts=nums.map((n,i)=>[i/(nums.length-1)*600,115-(n-min)/range*95]); const line=pts.map((p,i)=>`${i?'L':'M'}${p[0].toFixed(1)},${p[1].toFixed(1)}`).join(" ");
   $("sparkPath").setAttribute("d",line); $("sparkArea").setAttribute("d",`${line} L600,130 L0,130 Z`);
 }
-function search(){
+async function search(){
   const q=$("tokenSearch").value.trim().toLowerCase(); const hit=tokens.find(t=>t.name.toLowerCase().includes(q)||t.symbol.toLowerCase()===q||t.id===q);
-  if(hit) renderToken(hit); else toast("Token not in today's Solana market set");
+  if(hit){renderToken(hit);return}
+  if(/^[1-9A-HJ-NP-Za-km-z]{32,44}$/.test(q)){
+    $("analyzeButton").disabled=true;$("analyzeButton").textContent="Reading onchain…";
+    try{const res=await fetch(`/api/token-brief?address=${encodeURIComponent(q)}`);const body=await res.json();if(!res.ok)throw new Error(body.error||"Token unavailable");renderToken(body);$("dataStatus").textContent="CoinGecko Analyst onchain data"}
+    catch(e){toast(e.message||"Unable to analyze this address")}
+    finally{$("analyzeButton").disabled=false;$("analyzeButton").textContent="Analyze token"}
+    return;
+  }
+  toast("Enter a listed token name, symbol, or Solana contract address");
 }
 async function connect(){
   const provider=window.phantom?.solana||window.solana;

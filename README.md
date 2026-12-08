@@ -14,7 +14,7 @@ python3 -m http.server 4173
 
 Then open `http://localhost:4173/dist/`.
 
-No API key is required for the public demo endpoint. If the public endpoint is rate-limited, the UI clearly identifies and uses a bundled demo snapshot so judges can still test the complete interaction.
+The hosted application reads `COINGECKO_API_KEY` only inside its server-side Worker. The key is never bundled into browser JavaScript. Without the secret, the general market screen uses CoinGecko's public endpoint and the contract-address analyzer reports that Analyst access is not configured. If the public endpoint is rate-limited, the UI clearly identifies and uses a bundled demo snapshot.
 
 ## How CoinGecko API is used
 
@@ -25,7 +25,11 @@ SignalMint calls `/coins/markets` with the `solana-ecosystem` category to retrie
 - momentum signal from 24-hour change;
 - seven-day visual trend and overall explainable score.
 
-The next build phase adds server-side Analyst access for onchain token info, GT Score, holder distribution, mint/freeze authority, DEX liquidity, and wallet PnL. The key will remain server-side.
+Contract-address analysis combines CoinGecko's Token Data and Token Info endpoints. It adds GT Score and holder coverage to the explainable brief while retaining the market-depth, turnover, and momentum evidence. The key remains server-side.
+
+### Hosted secret
+
+In Site settings, add `COINGECKO_API_KEY` under **Environment variables** and enable **Secret**. Never paste the value into source, chat, screenshots, or a public repository. Redeploy after changing hosted environment variables.
 
 CoinGecko is attributed wherever its data appears.
 
@@ -58,4 +62,4 @@ Most token screens expose rows of numbers. SignalMint turns those numbers into a
 
 ## Suggested production architecture
 
-For the competition build, route paid CoinGecko calls through a small server-side proxy with caching. Keep `COINGECKO_API_KEY` in server environment variables. Never place it in `dist/` or commit it.
+SignalMint routes paid CoinGecko calls through a server-side Worker proxy with short-lived caching. Keep `COINGECKO_API_KEY` in hosted environment variables. Never place it in `dist/` or commit it.

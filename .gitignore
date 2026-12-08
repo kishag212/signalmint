@@ -1,4 +1,7 @@
 .env
+.dev.vars
+.sites-runtime/
+.wrangler/
 .DS_Store
 *.tgz
 

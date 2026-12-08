@@ -14,7 +14,7 @@ The active Solana user who discovers unfamiliar tokens through social feeds or l
 - CoinGecko data determines the product's output; it is not decorative.
 - The risk logic is explainable, so the demo has a clear before/after story.
 - Solana wallet signing creates a useful research receipt without risking funds.
-- The MVP is testable without an API key and has a clear path to Analyst-only endpoints.
+- The general market MVP is testable without an API key; contract-address analysis uses Analyst-only endpoints through a server-side proxy.
 
 ## Build plan
 
@@ -29,8 +29,8 @@ The active Solana user who discovers unfamiliar tokens through social feeds or l
 
 ### Competition upgrade
 
-- Server-side CoinGecko Analyst proxy and caching
-- Token info: GT Score, mint/freeze authority, holder count
+- Server-side CoinGecko Analyst proxy and caching — complete
+- Token info: GT Score and holder count — complete
 - Pool-level liquidity, pool age, volume, and OHLCV
 - Wallet PnL context for connected wallet
 - Natural-language brief that cites the exact input signals
