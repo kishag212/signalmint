@@ -6,6 +6,10 @@ Built for the **AI Agents** track of the 2026 Long Tail Hackathon by CoinGecko A
 
 **Live app:** https://signalmint-solana.kishag212.chatgpt.site/
 
+**Demo video:** https://youtu.be/MRY89RmCP3g
+
+**Build-in-public post:** https://x.com/kishag212/status/2130406503018316124
+
 ## Screenshots
 
 ![SignalMint live token risk brief](docs/screenshots/signalmint-live.jpg)
@@ -68,9 +72,9 @@ Most token screens expose rows of numbers. SignalMint turns those numbers into a
 - [x] Data attribution in the UI
 - [x] Public repo setup instructions and `.env.example`
 - [x] Add 2–4 final screenshots/GIFs
-- [ ] Record a public demo video under 3 minutes
-- [ ] Post build-in-public update tagging `@coingecko_api` and `@superteam`
-- [ ] Submit to the AI Agents track by December 15, 2026 at 23:59 UTC
+- [x] Record a public demo video under 3 minutes
+- [x] Post build-in-public update tagging `@coingecko_api` and `@superteam`
+- [x] Submit to the AI Agents track by December 15, 2026 at 23:59 UTC
 
 ## Suggested production architecture
 
