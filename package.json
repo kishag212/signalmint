@@ -1,0 +1,10 @@
+{
+  "name": "signalmint",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "node scripts/build-worker.mjs",
+    "start": "npm run build && node scripts/serve.mjs",
+    "test": "npm run build && node scripts/validate-artifact.mjs"
+  }
+}

@@ -1,5 +1,7 @@
 const HTML = __INDEX_HTML__;
 const CSS = __STYLE_CSS__;
+const JUDGE_CSS = __JUDGE_CSS__;
+const MONITOR_CSS = __MONITOR_CSS__;
 const APP_JS = __APP_JS__;
 
 const json = (body, status = 200, extra = {}) => new Response(JSON.stringify(body), {
@@ -96,6 +98,8 @@ export default {
       }
       if (url.pathname === "/" || url.pathname === "/index.html") return page(HTML, "text/html");
       if (url.pathname === "/style.css") return page(CSS, "text/css");
+      if (url.pathname === "/judge.css") return page(JUDGE_CSS, "text/css");
+      if (url.pathname === "/monitor.css") return page(MONITOR_CSS, "text/css");
       if (url.pathname === "/app.js") return page(APP_JS, "application/javascript");
       return new Response("Not found", {status:404});
     } catch (error) {

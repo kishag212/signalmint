@@ -9,6 +9,8 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
     <link rel="stylesheet" href="./style.css" />
+    <link rel="stylesheet" href="./judge.css" />
+    <link rel="stylesheet" href="./monitor.css" />
   </head>
   <body>
     <div class="noise"></div>
@@ -17,6 +19,7 @@
         <span class="brand-mark">S</span><span>SignalMint</span>
       </a>
       <div class="top-actions">
+        <a class="judge-link" href="#judge-path">Judge path</a>
         <span class="network"><i></i> Solana mainnet</span>
         <button class="wallet-btn" id="walletButton">Connect wallet</button>
       </div>
@@ -27,6 +30,13 @@
         <p class="eyebrow">DUE DILIGENCE FOR SOLANA'S LONG TAIL</p>
         <h1>Know the signal.<br /><span>Skip the shill.</span></h1>
         <p class="hero-copy">An evidence-first copilot that turns live market data into an explainable risk brief—before you add a token to your watchlist.</p>
+        <div class="proof-row" aria-label="Product proof">
+          <span>Live CoinGecko inputs</span>
+          <span>Explainable scoring</span>
+          <span>Autonomous change monitoring</span>
+          <span>Wallet-signed receipts</span>
+          <span>No transaction requested</span>
+        </div>
         <div class="search-shell">
           <label for="tokenSearch">TOKEN OR CONTRACT ADDRESS</label>
           <div class="search-row">
@@ -42,6 +52,21 @@
         <div><span>24H VOLUME</span><strong id="marketVolume">—</strong></div>
         <div><span>MARKET TREND</span><strong id="marketTrend">—</strong></div>
         <p id="dataStatus">Connecting to CoinGecko…</p>
+      </section>
+
+      <section class="judge-path" id="judge-path" aria-labelledby="judge-title">
+        <div class="judge-path-head">
+          <div>
+            <p class="eyebrow">90-SECOND JUDGE PATH</p>
+            <h2 id="judge-title">One brief. Every claim traceable.</h2>
+          </div>
+          <p>SignalMint is an observe → reason → verify agent. CoinGecko data drives the brief, the scoring logic exposes its inputs, and Solana signing creates a non-custodial decision receipt.</p>
+        </div>
+        <div class="judge-step-grid">
+          <article><b>01</b><h3>Observe</h3><p>Choose a live Solana token or paste a mint address to load market and onchain evidence.</p></article>
+          <article><b>02</b><h3>Monitor</h3><p>Add the token to Monitor mode. The agent refreshes evidence, compares every run, and explains material changes.</p></article>
+          <article><b>03</b><h3>Verify</h3><p>Connect Phantom and sign a human-readable research receipt. No funds move and no transaction is created.</p></article>
+        </div>
       </section>
 
       <section class="workspace" id="workspace">
@@ -73,6 +98,43 @@
           </div>
           <p class="disclaimer">Research aid only. Not financial advice. SignalMint never requests transaction approval or custody.</p>
         </aside>
+      </section>
+
+      <section class="evidence-ledger" aria-labelledby="evidence-title">
+        <div>
+          <p class="eyebrow">VERIFICATION LEDGER</p>
+          <h2 id="evidence-title">What the agent reads—and how it decides.</h2>
+          <p class="evidence-copy">The brief is deterministic and inspectable. SignalMint withholds unavailable evidence instead of fabricating a value, labels demo fallback data, and keeps the CoinGecko key inside the server-side Worker.</p>
+        </div>
+        <div class="evidence-grid">
+          <article><span>Market layer</span><code>/coins/markets?category=solana-ecosystem</code><p>Price, market cap, 24-hour volume, momentum, and seven-day trend.</p></article>
+          <article><span>Onchain layer</span><code>/onchain/networks/solana/tokens/{mint}</code><p>Token identity, GT Score, holders, and market evidence for a pasted mint.</p></article>
+          <article><span>Decision model</span><code>depth + turnover + momentum + history + GT</code><p>Every component is visible beside the verdict; no opaque buy or sell recommendation.</p></article>
+          <article><span>Solana proof</span><code>signMessage(receipt)</code><p>The wallet signs the token, score, and timestamp as a local research record.</p></article>
+        </div>
+      </section>
+
+      <section class="monitor-section" id="monitor" aria-labelledby="monitor-title">
+        <div class="monitor-head">
+          <div>
+            <p class="eyebrow">AUTONOMOUS MONITOR</p>
+            <h2 id="monitor-title">Watch the evidence—not the noise.</h2>
+            <p class="monitor-copy">While this tab is open, SignalMint refreshes tracked tokens every minute, compares each score with the previous run, and records why a token needs review. Monitoring is browser-local and never requests a transaction.</p>
+          </div>
+          <div class="monitor-actions">
+            <button id="addMonitorButton">Monitor current token</button>
+            <button id="runMonitorButton" class="secondary-button">Run agent now</button>
+            <button id="toggleMonitorButton" class="secondary-button" aria-pressed="false">Start auto-monitor</button>
+          </div>
+        </div>
+        <div class="agent-status" id="agentStatus" data-state="idle">
+          <i></i><span id="agentStatusText">Agent idle · add a token to begin</span><b id="nextRunText">Browser-local</b>
+        </div>
+        <div class="monitor-grid" id="monitorGrid"><p class="empty-state">No monitored tokens yet. Analyze a token, then choose “Monitor current token.”</p></div>
+        <div class="run-ledger">
+          <div class="run-ledger-head"><span>Agent run ledger</span><button id="clearMonitorButton" class="text-button">Clear monitor</button></div>
+          <div id="monitorLedger" class="monitor-ledger"><p class="empty-ledger">No autonomous runs recorded yet.</p></div>
+        </div>
       </section>
 
       <section class="watchlist-section">

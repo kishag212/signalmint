@@ -6,7 +6,7 @@ const FALLBACK = [
 ];
 let tokens = FALLBACK, selected = FALLBACK[1], wallet = null;
 const $ = id => document.getElementById(id);
-const money = n => n == null ? "—" : n >= 1e9 ? `$${(n/1e9).toFixed(2)}B` : n >= 1e6 ? `$${(n/1e6).toFixed(1)}M` : n < .01 ? `$${n.toPrecision(3)}` : `$${n.toLocaleString(undefined,{maximumFractionDigits:2})}`;
+const money = n => n == null ? "—" : n >= 1e9 ? `${(n/1e9).toFixed(2)}B` : n >= 1e6 ? `${(n/1e6).toFixed(1)}M` : n < .01 ? `${n.toPrecision(3)}` : `${n.toLocaleString(undefined,{maximumFractionDigits:2})}`;
 const compact = n => n >= 1e9 ? `${(n/1e9).toFixed(1)}B` : n >= 1e6 ? `${(n/1e6).toFixed(1)}M` : n.toLocaleString();
 
 async function loadMarket(){
@@ -95,6 +95,84 @@ function renderWatchlist(){
   const log=JSON.parse(localStorage.getItem("signalmint-watchlist")||"[]");
   $("watchlist").innerHTML=log.length?log.map(x=>`<article class="watch-item"><header><h3>${x.name} · ${x.symbol.toUpperCase()}</h3><span class="mini-score">${x.score}/100</span></header><p>${new Date(x.stamp).toLocaleString()}<br>${x.wallet.slice(0,5)}…${x.wallet.slice(-5)}</p><code title="Wallet signature">sig ${x.signature.slice(0,24)}…</code></article>`).join(""):`<p class="empty-state">No signed decisions yet. Analyze a token, then add it to your research log.</p>`;
 }
+const MONITOR_KEY="signalmint-monitor-v1", MONITOR_INTERVAL=60000;
+let monitorTimer=null;
+function readMonitor(){
+  try{
+    const saved=JSON.parse(localStorage.getItem(MONITOR_KEY)||"null");
+    if(saved&&Array.isArray(saved.items)&&Array.isArray(saved.events))return saved;
+  }catch(e){}
+  return {running:false,items:[],events:[]};
+}
+let monitorState=readMonitor();
+function saveMonitor(){localStorage.setItem(MONITOR_KEY,JSON.stringify(monitorState))}
+function formatDelta(value,suffix=""){
+  if(value==null||!Number.isFinite(value))return "Baseline";
+  return `${value>0?"+":""}${value.toFixed(1)}${suffix}`;
+}
+function renderMonitor(){
+  const grid=$("monitorGrid"),ledger=$("monitorLedger");
+  grid.innerHTML=monitorState.items.length?monitorState.items.map(item=>`<article class="monitor-card" data-alert="${item.alert?"true":"false"}"><header><h3>${item.name} · ${item.symbol.toUpperCase()}</h3><span>${item.alert?"REVIEW":"STABLE"}</span></header><div class="monitor-delta"><div><small>RISK SCORE</small><strong>${item.lastScore??item.baselineScore}/100 · ${formatDelta(item.scoreDelta)}</strong></div><div><small>PRICE SINCE RUN</small><strong>${formatDelta(item.priceDelta,"%")}</strong></div></div><p class="monitor-reason">${item.reason||"Waiting for the first agent run."}</p><div class="monitor-meta"><span>${item.lastRun?new Date(item.lastRun).toLocaleTimeString([],{hour:"2-digit",minute:"2-digit"}):"Not checked yet"}</span><button class="monitor-remove" data-monitor-id="${item.id}">Remove</button></div></article>`).join(""):`<p class="empty-state">No monitored tokens yet. Analyze a token, then choose “Monitor current token.”</p>`;
+  grid.querySelectorAll("[data-monitor-id]").forEach(button=>button.onclick=()=>removeMonitor(button.dataset.monitorId));
+  ledger.innerHTML=monitorState.events.length?monitorState.events.map(event=>`<div class="monitor-event" data-alert="${event.alert?"true":"false"}"><time>${new Date(event.stamp).toLocaleTimeString([],{hour:"2-digit",minute:"2-digit",second:"2-digit"})}</time><b>${event.alert?"REVIEW":"CLEAR"}</b><span>${event.message}</span></div>`).join(""):`<p class="empty-ledger">No autonomous runs recorded yet.</p>`;
+  $("toggleMonitorButton").textContent=monitorState.running?"Pause auto-monitor":"Start auto-monitor";
+  $("toggleMonitorButton").setAttribute("aria-pressed",String(monitorState.running));
+  $("agentStatus").dataset.state=monitorState.running?"running":"idle";
+  $("agentStatusText").textContent=monitorState.running?`Agent active · ${monitorState.items.length} token${monitorState.items.length===1?"":"s"} tracked`:monitorState.items.length?"Agent paused · manual runs available":"Agent idle · add a token to begin";
+  $("nextRunText").textContent=monitorState.running?"Refreshes every 60s":"Browser-local";
+}
+function addMonitor(){
+  if(!selected)return;
+  if(monitorState.items.some(item=>item.id===selected.id)){toast(`${selected.name} is already monitored`);$("monitor").scrollIntoView({behavior:"smooth"});return}
+  if(monitorState.items.length>=6){toast("Monitor supports up to six tokens");return}
+  const analysis=assess(selected);
+  monitorState.items.push({id:selected.id,name:selected.name,symbol:selected.symbol,address:selected.address||null,baselineScore:analysis.score,lastScore:analysis.score,lastPrice:selected.current_price||null,lastRun:null,scoreDelta:null,priceDelta:null,alert:false,reason:"Baseline captured. Run the agent to compare fresh evidence."});
+  monitorState.events.unshift({stamp:new Date().toISOString(),alert:false,message:`${selected.name} added with a ${analysis.score}/100 baseline.`});
+  monitorState.events=monitorState.events.slice(0,20);saveMonitor();renderMonitor();$("monitor").scrollIntoView({behavior:"smooth",block:"start"});toast(`${selected.name} added to Monitor mode`)
+}
+function removeMonitor(id){
+  const item=monitorState.items.find(entry=>entry.id===id);monitorState.items=monitorState.items.filter(entry=>entry.id!==id);
+  monitorState.events.unshift({stamp:new Date().toISOString(),alert:false,message:`${item?.name||"Token"} removed from monitoring.`});
+  if(!monitorState.items.length)setAutoMonitor(false);saveMonitor();renderMonitor();
+}
+async function freshToken(item,market){
+  if(item.address){
+    const response=await fetch(`/api/token-brief?address=${encodeURIComponent(item.address)}`);const body=await response.json();if(!response.ok)throw new Error(body.error||"Onchain refresh failed");return body;
+  }
+  return market.find(token=>token.id===item.id)||tokens.find(token=>token.id===item.id)||null;
+}
+async function runMonitor(silent=false){
+  if(!monitorState.items.length){if(!silent)toast("Add a token before running the agent");return}
+  const runButton=$("runMonitorButton");runButton.disabled=true;runButton.textContent="Agent running…";$("agentStatus").dataset.state="working";$("agentStatusText").textContent="Agent refreshing CoinGecko evidence…";
+  let market=tokens;
+  try{const response=await fetch("/api/market",{headers:{accept:"application/json"}});if(response.ok)market=await response.json()}catch(e){}
+  let alertCount=0;const changed=[];
+  for(const item of monitorState.items){
+    try{
+      const fresh=await freshToken(item,market);if(!fresh)throw new Error("Fresh token evidence unavailable");
+      const analysis=assess(fresh),previousScore=item.lastScore,previousPrice=item.lastPrice;
+      const scoreDelta=Number.isFinite(previousScore)?analysis.score-previousScore:null;
+      const priceDelta=previousPrice&&fresh.current_price?(fresh.current_price-previousPrice)/previousPrice*100:null;
+      const reasons=[];
+      if(analysis.score<55)reasons.push(`risk score ${analysis.score}/100`);
+      if(Math.abs(fresh.price_change_percentage_24h||0)>=18)reasons.push(`${Math.abs(fresh.price_change_percentage_24h).toFixed(1)}% 24h volatility`);
+      if(scoreDelta!=null&&scoreDelta<=-8)reasons.push(`score fell ${Math.abs(scoreDelta)} points`);
+      if(analysis.ratio<.025)reasons.push(`turnover is ${(analysis.ratio*100).toFixed(1)}% of market cap`);
+      item.alert=reasons.length>0;item.reason=item.alert?`Review: ${reasons.join("; ")}.`:`No threshold crossed. Score ${analysis.score}/100 with ${(analysis.ratio*100).toFixed(1)}% turnover.`;
+      item.scoreDelta=scoreDelta;item.priceDelta=priceDelta;item.lastScore=analysis.score;item.lastPrice=fresh.current_price||previousPrice;item.lastRun=new Date().toISOString();
+      if(item.alert){alertCount++;changed.push(item.name)}
+    }catch(error){item.alert=true;item.reason=`Refresh issue: ${error.message}`;item.lastRun=new Date().toISOString();alertCount++;changed.push(item.name)}
+  }
+  const stamp=new Date().toISOString(),message=alertCount?`${changed.join(", ")} ${alertCount===1?"needs":"need"} review; reasons recorded on each card.`:`Checked ${monitorState.items.length} token${monitorState.items.length===1?"":"s"}; no risk threshold crossed.`;
+  monitorState.events.unshift({stamp,alert:alertCount>0,message});monitorState.events=monitorState.events.slice(0,20);saveMonitor();renderMonitor();runButton.disabled=false;runButton.textContent="Run agent now";if(!silent)toast(alertCount?`${alertCount} monitor alert${alertCount===1?"":"s"} recorded`:"Agent run complete · no alerts")
+}
+function setAutoMonitor(force){
+  const next=typeof force==="boolean"?force:!monitorState.running;
+  if(next&&!monitorState.items.length){toast("Add a token before starting auto-monitor");return}
+  monitorState.running=next;clearInterval(monitorTimer);monitorTimer=next?setInterval(()=>runMonitor(true),MONITOR_INTERVAL):null;saveMonitor();renderMonitor();
+  if(next){runMonitor(true);toast("Auto-monitor active while this tab is open")}else toast("Auto-monitor paused")
+}
 let toastTimer;function toast(msg){$("toast").textContent=msg;$("toast").classList.add("show");clearTimeout(toastTimer);toastTimer=setTimeout(()=>$("toast").classList.remove("show"),2600)}
 $("analyzeButton").onclick=search;$("tokenSearch").onkeydown=e=>{if(e.key==="Enter")search()};$("walletButton").onclick=connect;$("watchButton").onclick=addWatch;$("clearWatchlist").onclick=()=>{localStorage.removeItem("signalmint-watchlist");renderWatchlist();toast("Local research log cleared")};
-renderWatchlist();loadMarket();
+$("addMonitorButton").onclick=addMonitor;$("runMonitorButton").onclick=()=>runMonitor();$("toggleMonitorButton").onclick=()=>setAutoMonitor();$("clearMonitorButton").onclick=()=>{monitorState={running:false,items:[],events:[]};clearInterval(monitorTimer);monitorTimer=null;saveMonitor();renderMonitor();toast("Monitor cleared")};
+renderWatchlist();renderMonitor();loadMarket().then(()=>{if(monitorState.running&&monitorState.items.length)setAutoMonitor(true)});

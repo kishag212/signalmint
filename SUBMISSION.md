@@ -31,6 +31,7 @@ The active Solana user who discovers unfamiliar tokens through social feeds or l
 
 - Server-side CoinGecko Analyst proxy and caching — complete
 - Token info: GT Score and holder count — complete
+- Browser-local autonomous monitoring and threshold-based run ledger — complete
 - Pool-level liquidity, pool age, volume, and OHLCV
 - Wallet PnL context for connected wallet
 - Natural-language brief that cites the exact input signals

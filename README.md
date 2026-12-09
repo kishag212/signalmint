@@ -1,6 +1,6 @@
 # SignalMint
 
-SignalMint is an evidence-first due-diligence copilot for Solana's long tail. It turns live CoinGecko market data into an explainable token risk brief, then lets a user sign a research decision with a Solana wallet—without requesting a transaction or custody.
+SignalMint is an evidence-first autonomous due-diligence agent for Solana's long tail. It turns live CoinGecko market data into an explainable token risk brief, monitors selected tokens for material evidence changes, and lets a user sign a research decision with a Solana wallet—without requesting a transaction or custody.
 
 Built for the **AI Agents** track of the 2026 Long Tail Hackathon by CoinGecko API and Superteam.
 
@@ -16,21 +16,25 @@ Built for the **AI Agents** track of the 2026 Long Tail Hackathon by CoinGecko A
 
 ![SignalMint responsive market overview](docs/screenshots/signalmint-overview.jpg)
 
+![SignalMint autonomous monitor with a live run ledger](docs/screenshots/signalmint-monitor.jpg)
+
+![SignalMint threshold-based review alert](docs/screenshots/signalmint-alert.jpg)
+
 ## Hackathon build period
 
 SignalMint was built from December 2–8, 2026 for the Long Tail Hackathon. During that period I created the responsive product experience, CoinGecko market and Analyst endpoint integration, server-side secret handling, explainable risk scoring, Solana wallet connection, and wallet-signed local research receipts.
 
 ## Run locally
 
-This MVP is buildless. Serve the repository root with any static server:
+SignalMint has no third-party runtime dependencies. Build the Worker artifact and start the local server:
 
 ```bash
-python3 -m http.server 4173
+npm start
 ```
 
-Then open `http://localhost:4173/dist/`.
+Then open `http://localhost:4173/`. Run the reproducibility checks with `npm test`.
 
-The hosted application reads `COINGECKO_API_KEY` only inside its server-side Worker. The key is never bundled into browser JavaScript. Without the secret, the general market screen uses CoinGecko's public endpoint and the contract-address analyzer reports that Analyst access is not configured. If the public endpoint is rate-limited, the UI clearly identifies and uses a bundled demo snapshot.
+The hosted and local applications read `COINGECKO_API_KEY` only inside the server-side Worker. The key is never bundled into browser JavaScript. Without the secret, the general market screen uses CoinGecko's public endpoint and the contract-address analyzer reports that Analyst access is not configured. If the public endpoint is rate-limited, the UI clearly identifies and uses a bundled demo snapshot.
 
 ## How CoinGecko API is used
 
@@ -42,6 +46,17 @@ SignalMint calls `/coins/markets` with the `solana-ecosystem` category to retrie
 - seven-day visual trend and overall explainable score.
 
 Contract-address analysis combines CoinGecko's Token Data and Token Info endpoints. It adds GT Score and holder coverage to the explainable brief while retaining the market-depth, turnover, and momentum evidence. The key remains server-side.
+
+## Autonomous Monitor mode
+
+Monitor mode tracks up to six selected tokens while the browser tab is open. Every 60 seconds—or whenever the user requests a manual run—the agent refreshes CoinGecko evidence, compares it with the previous run, and records a transparent review reason when a threshold is crossed:
+
+- risk score below 55;
+- absolute 24-hour price change above 18%;
+- score deterioration of at least 8 points; or
+- 24-hour turnover below 2.5% of market capitalization.
+
+The monitor and its run ledger are browser-local. The UI clearly shows whether the agent is idle, working, active, or paused, and it never constructs a transaction.
 
 ### Hosted secret
 
@@ -68,6 +83,7 @@ Most token screens expose rows of numbers. SignalMint turns those numbers into a
 
 - [x] Working responsive application
 - [x] CoinGecko data is core to the product
+- [x] Autonomous CoinGecko evidence monitoring with a visible run ledger
 - [x] Solana wallet connection and signing flow
 - [x] Data attribution in the UI
 - [x] Public repo setup instructions and `.env.example`
